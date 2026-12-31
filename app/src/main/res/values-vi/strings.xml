@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="switch_dock_compatibility">Trên Switch chạy Android 11, hãy mở màn hình ngoài thủ công. Bàn di chuột đang tắt do lỗi trình điều khiển đồ họa.</string>
-    <string name="app_name">Wired Desktop</string>
+    <string name="app_name">WireDex</string>
     <string name="setup_instructions">Cắm màn hình bằng cáp hoặc bộ chuyển USB-C hỗ trợ xuất hình.</string>
     <string name="no_display">Android chưa cung cấp màn hình phụ. Nếu màn hình đang phản chiếu điện thoại, hãy tìm chế độ desktop trong cài đặt hệ thống. Nếu màn hình không có tín hiệu, kiểm tra cáp và khả năng xuất hình USB-C.</string>
     <string name="no_secondary_activities">Bản Android này không hỗ trợ mở ứng dụng trên màn hình phụ. Hãy kiểm tra chế độ desktop trong cài đặt màn hình ngoài.</string>
@@ -11,7 +11,9 @@
     <string name="workspace_blocked">Android không mở được không gian làm việc trên màn hình này. Nếu điện thoại có chế độ desktop hoặc mở rộng màn hình, hãy bật rồi thử lại.</string>
     <string name="wrong_display">Android không mở được không gian làm việc trên màn hình đã chọn.</string>
     <string name="search_apps">Tìm ứng dụng</string>
-    <string name="close_workspace">Đóng không gian làm việc</string>
+    <string name="close_workspace">Thoát desktop</string>
+    <string name="recent_apps">Mở gần đây</string>
+    <string name="recent_empty">Ứng dụng mở từ desktop sẽ xuất hiện ở đây.</string>
     <string name="apps_empty">Không có ứng dụng nào để mở.</string>
     <string name="no_search_results">Không có ứng dụng khớp với từ khóa.</string>
     <string name="app_launch_failed">Android không mở được %1$s trên màn hình này.</string>
@@ -41,4 +43,5 @@
     <string name="apps_on_monitor">Ứng dụng trên màn hình ngoài</string>
     <string name="loading_apps">Đang tải ứng dụng…</string>
     <string name="dock_settings">Cài đặt xuất hình qua dock của Switch</string>
+    <string name="dock_settings_unavailable">Không mở được Switch Configuration trên monitor. Hãy mở trên màn hình Switch.</string>
 </resources>

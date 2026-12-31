@@ -1,7 +1,10 @@
 package io.github.thanhnhan2tn.wireddesktop;
 
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.ActivityInfo;
+import android.content.pm.ResolveInfo;
 import android.hardware.display.DeviceProductInfo;
 import android.os.Build;
 import android.view.Display;
@@ -39,6 +42,21 @@ final class MonitorSettings {
 
     void setLightMode(boolean enabled) {
         preferences.edit().putBoolean(LIGHT_MODE, enabled).apply();
+    }
+
+    static Intent dockSettingsIntent(Context context) {
+        if (!isSwitch()) {
+            return null;
+        }
+        String settingsPackage = "org.lineageos.settings.device";
+        Intent display = new Intent().setClassName(settingsPackage,
+                settingsPackage + ".DisplaySettingsActivity");
+        ResolveInfo resolved = context.getPackageManager().resolveActivity(display, 0);
+        ActivityInfo activity = resolved == null ? null : resolved.activityInfo;
+        if (activity != null && activity.exported && activity.permission == null) {
+            return display;
+        }
+        return context.getPackageManager().getLaunchIntentForPackage(settingsPackage);
     }
 
     void addListener(SharedPreferences.OnSharedPreferenceChangeListener listener) {

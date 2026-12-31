@@ -58,7 +58,7 @@ final class SecondaryDisplays {
         return startFullscreen(workspace, displayId, intent);
     }
 
-    private static boolean startFullscreen(Context caller, int displayId, Intent intent) {
+    static boolean startFullscreen(Context caller, int displayId, Intent intent) {
         DisplayManager displays = caller.getSystemService(DisplayManager.class);
         if (!isAvailable(displays.getDisplay(displayId))) {
             return false;

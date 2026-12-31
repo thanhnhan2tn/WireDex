@@ -84,9 +84,8 @@ public final class MainActivity extends Activity implements DisplayManager.Displ
         light.setOnCheckedChangeListener((view, enabled) -> settings.setLightMode(enabled));
         panel.addView(light);
 
-        Intent dockConfiguration = getPackageManager()
-                .getLaunchIntentForPackage("org.lineageos.settings.device");
-        if (dockConfiguration != null && MonitorSettings.isSwitch()) {
+        Intent dockConfiguration = MonitorSettings.dockSettingsIntent(this);
+        if (dockConfiguration != null) {
             Button dock = button(R.string.dock_settings);
             dock.setOnClickListener(view -> startActivity(dockConfiguration));
             panel.addView(dock);

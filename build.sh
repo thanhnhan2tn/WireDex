@@ -25,8 +25,21 @@ scratch="$(mktemp -d "$build/assemble.XXXXXX")"
 trap 'rm -rf "$scratch"' EXIT
 mkdir -p "$scratch"/{generated,classes,dex}
 
+manifest="$source/AndroidManifest.xml"
+apk_name="Wired-Desktop.apk"
+link_args=()
+if [[ "${1:-}" == "--dock-test" ]]; then
+    manifest="$scratch/AndroidManifest.xml"
+    apk_name="WireDex-Dock-Test.apk"
+    sed -e 's/io.github.thanhnhan2tn.wireddesktop.shizuku/io.github.thanhnhan2tn.wireddesktop.docktest.shizuku/' \
+        -e 's/io.github.thanhnhan2tn.wireddesktop.workspace/io.github.thanhnhan2tn.wireddesktop.docktest.workspace/' \
+        -e 's/android:label="@string\/app_name"/android:label="WireDex Dock Test"/' \
+        "$source/AndroidManifest.xml" > "$manifest"
+    link_args+=(--rename-manifest-package io.github.thanhnhan2tn.wireddesktop.docktest)
+fi
+
 "$tools/aapt2" compile --dir "$source/res" -o "$scratch/resources.zip"
-"$tools/aapt2" link -I "$android_jar" --manifest "$source/AndroidManifest.xml" \
+"$tools/aapt2" link -I "$android_jar" --manifest "$manifest" ${link_args[@]+"${link_args[@]}"} \
     --java "$scratch/generated" -o "$scratch/unsigned.apk" "$scratch/resources.zip"
 "$tools/aidl" --lang=java -I"$source/aidl" --out="$scratch/generated" \
     "$source/aidl/io/github/thanhnhan2tn/wireddesktop/IExternalMouse.aidl"
@@ -55,5 +68,5 @@ fi
     --ks-pass pass:android --key-pass pass:android \
     --out "$scratch/Wired-Desktop.apk" "$scratch/aligned.apk"
 "$tools/apksigner" verify "$scratch/Wired-Desktop.apk"
-mv "$scratch/Wired-Desktop.apk" "$build/Wired-Desktop.apk"
-echo "$build/Wired-Desktop.apk"
+mv "$scratch/Wired-Desktop.apk" "$build/$apk_name"
+echo "$build/$apk_name"

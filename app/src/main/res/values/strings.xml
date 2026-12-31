@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="switch_dock_compatibility">Switch with Android 11 uses manual monitor launch and keeps the touchpad off due to a graphics driver crash.</string>
-    <string name="app_name">Wired Desktop</string>
+    <string name="app_name">WireDex</string>
     <string name="setup_instructions">Connect a monitor with a video-capable USB-C cable or adapter.</string>
     <string name="no_display">Android hasn\'t exposed a secondary display. If the monitor mirrors your phone, check for desktop mode in system settings. If there\'s no signal, check the cable and USB-C video support.</string>
     <string name="no_secondary_activities">This Android build does not support opening apps on a secondary display. Check its external display settings for desktop mode.</string>
@@ -11,7 +11,9 @@
     <string name="workspace_blocked">Android could not open the workspace on this display. If your phone has a desktop or extended display mode, enable it and try again.</string>
     <string name="wrong_display">Android did not place the workspace on the selected display.</string>
     <string name="search_apps">Search apps</string>
-    <string name="close_workspace">Close workspace</string>
+    <string name="close_workspace">Exit desktop</string>
+    <string name="recent_apps">Recent apps</string>
+    <string name="recent_empty">Apps opened from this desktop will appear here.</string>
     <string name="apps_empty">No launchable apps are available.</string>
     <string name="no_search_results">No apps match your search.</string>
     <string name="app_launch_failed">Android could not open %1$s on this display.</string>
@@ -41,4 +43,5 @@
     <string name="apps_on_monitor">Apps on the external monitor</string>
     <string name="loading_apps">Loading apps…</string>
     <string name="dock_settings">Switch dock display settings</string>
+    <string name="dock_settings_unavailable">Switch Configuration could not open on this monitor. Open it on the built-in screen.</string>
 </resources>

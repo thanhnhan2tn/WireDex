@@ -9,6 +9,7 @@ import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -63,6 +64,7 @@ public final class WorkspaceActivity extends Activity implements DisplayManager.
     private static final int OUTLINE = 0x60d4cab0;
 
     private final List<AppEntry> apps = new ArrayList<>();
+    private final List<String> recentApps = new ArrayList<>();
     private final Set<String> pins = new HashSet<>();
     private final ExecutorService assets = Executors.newSingleThreadExecutor();
     private final LruCache<String, Bitmap> icons = new LruCache<String, Bitmap>(1024 * 1024) {
@@ -94,15 +96,23 @@ public final class WorkspaceActivity extends Activity implements DisplayManager.
     private LinearLayout homeShelf;
     private LinearLayout homePins;
     private LinearLayout drawer;
+    private GridView grid;
     private Button appsButton;
+    private Button recentButton;
     private Button filterButton;
+    private TextView drawerTitle;
     private EditText search;
     private TextView empty;
     private TextView monitor;
     private ArrayAdapter<AppEntry> adapter;
     private boolean pinnedOnly;
+    private boolean recentOnly;
     private boolean lightMode;
     private boolean catalogReady;
+    private boolean recentAppsChanged;
+    private float interfaceScale;
+    private int wideDrawerColumns;
+    private int wideDrawerMaxHeight;
     private int catalogRequest;
 
     @Override
@@ -116,7 +126,14 @@ public final class WorkspaceActivity extends Activity implements DisplayManager.
         preferences = getSharedPreferences("workspace", Context.MODE_PRIVATE);
         monitorSettings = new MonitorSettings(this);
         lightMode = monitorSettings.lightMode();
+        interfaceScale = Math.max(1f, Math.min(1.5f,
+                getResources().getConfiguration().screenWidthDp / 1600f));
         pins.addAll(preferences.getStringSet("pins", new HashSet<>()));
+        for (String key : preferences.getString("recent_apps", "").split("\n")) {
+            if (!key.isEmpty()) {
+                recentApps.add(key);
+            }
+        }
 
         root = new FrameLayout(this);
         wallpaper = new ImageView(this);
@@ -140,6 +157,11 @@ public final class WorkspaceActivity extends Activity implements DisplayManager.
         bodySize.topMargin = dp(16);
         bodySize.bottomMargin = dp(12);
         panel.addView(body, bodySize);
+        body.setOnClickListener(view -> {
+            if (drawer.getVisibility() == View.VISIBLE) {
+                setDrawerVisible(false, false);
+            }
+        });
         addPinnedArea(body);
         addDrawer(body, state);
         panel.addView(createDock());
@@ -203,43 +225,33 @@ public final class WorkspaceActivity extends Activity implements DisplayManager.
         header.setGravity(Gravity.CENTER_VERTICAL);
         LinearLayout identity = new LinearLayout(this);
         identity.setOrientation(LinearLayout.VERTICAL);
-        TextView title = Screen.text(this, R.string.app_name, 27);
+        TextView title = text(R.string.app_name, 27);
         title.setTextColor(IVORY);
         title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         title.setAccessibilityHeading(true);
         identity.addView(title);
         monitor = new TextView(this);
         monitor.setTextColor(MUTED);
-        monitor.setTextSize(13);
+        monitor.setTextSize(13 * interfaceScale);
         monitor.setMaxLines(1);
         monitor.setEllipsize(TextUtils.TruncateAt.END);
         identity.addView(monitor);
         updateMonitorLabel();
         header.addView(identity, new LinearLayout.LayoutParams(0, -2, 1));
 
-        LinearLayout time = new LinearLayout(this);
-        time.setOrientation(LinearLayout.VERTICAL);
-        time.setGravity(Gravity.END);
-        TextClock clock = new TextClock(this);
-        clock.setTextColor(IVORY);
-        clock.setTextSize(27);
-        clock.setTypeface(Typeface.create("sans-serif-light", Typeface.NORMAL));
-        time.addView(clock);
-        TextClock date = new TextClock(this);
-        String format = android.text.format.DateFormat.getBestDateTimePattern(
-                Locale.getDefault(), "EEE MMM d");
-        date.setFormat12Hour(format);
-        date.setFormat24Hour(format);
-        date.setTextSize(13);
-        date.setTextColor(MUTED);
-        time.addView(date);
-        header.addView(time);
-        appsButton = action(R.string.all_apps, true);
-        appsButton.setContentDescription(getString(R.string.apps_on_monitor));
-        appsButton.setOnClickListener(view -> setDrawerVisible(drawer.getVisibility() != View.VISIBLE, false));
-        LinearLayout.LayoutParams appsSize = new LinearLayout.LayoutParams(-2, -2);
-        appsSize.setMarginStart(dp(14));
-        header.addView(appsButton, appsSize);
+        Intent dockSettings = MonitorSettings.dockSettingsIntent(this);
+        if (dockSettings != null) {
+            Button dock = action(R.string.dock_settings, false);
+            dock.setOnClickListener(view -> {
+                Intent request = new Intent(dockSettings)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_MULTIPLE_TASK);
+                if (!checkPlacement()
+                        || !SecondaryDisplays.startFullscreen(this, targetDisplayId(), request)) {
+                    Toast.makeText(this, R.string.dock_settings_unavailable, Toast.LENGTH_LONG).show();
+                }
+            });
+            header.addView(dock);
+        }
         return header;
     }
 
@@ -262,7 +274,7 @@ public final class WorkspaceActivity extends Activity implements DisplayManager.
         shelfSize.topMargin = dp(9);
         body.addView(shelf, shelfSize);
 
-        TextView label = Screen.text(this, R.string.pinned_apps, 14);
+        TextView label = text(R.string.pinned_apps, 14);
         label.setTextColor(AMBER);
         label.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         shelf.addView(label);
@@ -273,18 +285,29 @@ public final class WorkspaceActivity extends Activity implements DisplayManager.
 
     private void addDrawer(FrameLayout body, Bundle state) {
         drawer = new LinearLayout(this);
+        drawer.setClickable(true);
         drawer.setOrientation(LinearLayout.VERTICAL);
         drawer.setPadding(dp(15), dp(13), dp(15), dp(13));
-        FrameLayout.LayoutParams drawerSize = new FrameLayout.LayoutParams(
-                dp(contentWidth(940)), -1, Gravity.END | Gravity.BOTTOM);
+        Configuration config = getResources().getConfiguration();
+        boolean wide = config.screenWidthDp >= 1800 && config.screenHeightDp >= 620;
+        int width = wide ? Screen.dp(this, Math.round(config.screenWidthDp * 0.60f))
+                : dp(contentWidth(940));
+        if (wide) {
+            wideDrawerMaxHeight = Screen.dp(this, Math.round(config.screenHeightDp * 0.64f));
+            int available = width - dp(30);
+            wideDrawerColumns = Math.max(1, (available + dp(5)) / (dp(104) + dp(5)));
+        }
+        int height = wide ? Math.min(wideDrawerMaxHeight, dp(310)) : -1;
+        int gravity = wide ? Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL : Gravity.CENTER;
+        FrameLayout.LayoutParams drawerSize = new FrameLayout.LayoutParams(width, height, gravity);
         body.addView(drawer, drawerSize);
 
         LinearLayout heading = new LinearLayout(this);
         heading.setGravity(Gravity.CENTER_VERTICAL);
-        TextView title = Screen.text(this, R.string.all_apps, 24);
-        title.setTextColor(IVORY);
-        title.setAccessibilityHeading(true);
-        heading.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
+        drawerTitle = text(R.string.all_apps, 24);
+        drawerTitle.setTextColor(IVORY);
+        drawerTitle.setAccessibilityHeading(true);
+        heading.addView(drawerTitle, new LinearLayout.LayoutParams(0, -2, 1));
         filterButton = action(R.string.show_pinned_only, false);
         filterButton.setOnClickListener(view -> {
             pinnedOnly = !pinnedOnly;
@@ -298,7 +321,7 @@ public final class WorkspaceActivity extends Activity implements DisplayManager.
         search.setTextColor(IVORY);
         search.setHintTextColor(MUTED);
         search.setHint(R.string.search_apps);
-        search.setTextSize(16);
+        search.setTextSize(16 * interfaceScale);
         search.setMinHeight(dp(46));
         search.setPadding(dp(14), 0, dp(14), 0);
         search.setBackground(Screen.surface(this, 0xff243b3a, OUTLINE, 12));
@@ -307,14 +330,13 @@ public final class WorkspaceActivity extends Activity implements DisplayManager.
         if (state != null) {
             search.setText(state.getString("search", ""));
             pinnedOnly = state.getBoolean("pinnedOnly");
+            recentOnly = state.getBoolean("recentOnly");
         }
         LinearLayout.LayoutParams searchSize = new LinearLayout.LayoutParams(-1, -2);
-        searchSize.topMargin = dp(8);
-        searchSize.bottomMargin = dp(10);
-        drawer.addView(search, searchSize);
+        searchSize.topMargin = dp(10);
 
-        GridView grid = new GridView(this);
-        grid.setNumColumns(GridView.AUTO_FIT);
+        grid = new GridView(this);
+        grid.setNumColumns(wide ? wideDrawerColumns : GridView.AUTO_FIT);
         grid.setColumnWidth(dp(104));
         grid.setHorizontalSpacing(dp(5));
         grid.setVerticalSpacing(dp(5));
@@ -327,11 +349,15 @@ public final class WorkspaceActivity extends Activity implements DisplayManager.
                 Screen.surface(this, 0x24f2cb8d, AMBER, 13));
         selection.addState(new int[]{}, Screen.surface(this, Color.TRANSPARENT, 0, 13));
         grid.setSelector(selection);
-        drawer.addView(grid, new LinearLayout.LayoutParams(-1, 0, 1));
-        empty = Screen.text(this, R.string.apps_empty, 16);
+        grid.setScrollbarFadingEnabled(false);
+        FrameLayout results = new FrameLayout(this);
+        drawer.addView(results, new LinearLayout.LayoutParams(-1, 0, 1));
+        results.addView(grid, new FrameLayout.LayoutParams(-1, -1));
+        empty = text(R.string.apps_empty, 16);
         empty.setTextColor(MUTED);
         empty.setPadding(dp(4), dp(14), dp(4), dp(10));
-        drawer.addView(empty);
+        results.addView(empty, new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER));
+        drawer.addView(search, searchSize);
         grid.setEmptyView(empty);
 
         adapter = new ArrayAdapter<AppEntry>(this, 0) {
@@ -363,19 +389,61 @@ public final class WorkspaceActivity extends Activity implements DisplayManager.
         updateFilter();
     }
 
-    private LinearLayout createDock() {
-        LinearLayout dock = new LinearLayout(this);
-        dock.setGravity(Gravity.CENTER_VERTICAL);
+    private FrameLayout createDock() {
+        FrameLayout dock = new FrameLayout(this);
+        dock.setPadding(dp(7), dp(6), dp(7), dp(6));
+        dock.setBackground(Screen.surface(this, 0xff172627, OUTLINE, 16));
+
+        recentButton = action(R.string.recent_apps, false);
+        recentButton.setOnClickListener(view -> toggleDrawer(true));
+        dock.addView(recentButton, new FrameLayout.LayoutParams(-2, -2,
+                Gravity.START | Gravity.CENTER_VERTICAL));
+
+        appsButton = action(R.string.all_apps, true);
+        appsButton.setContentDescription(getString(R.string.apps_on_monitor));
+        appsButton.setOnClickListener(view -> toggleDrawer(false));
+        dock.addView(appsButton, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
+
+        LinearLayout status = new LinearLayout(this);
+        status.setGravity(Gravity.CENTER_VERTICAL);
+        TextClock clock = new TextClock(this);
+        clock.setTextColor(IVORY);
+        clock.setTextSize(15 * interfaceScale);
+        clock.setPadding(0, 0, dp(10), 0);
+        clock.setVisibility(getResources().getConfiguration().screenWidthDp >= 560
+                ? View.VISIBLE : View.GONE);
+        status.addView(clock);
         Button close = action(R.string.close_workspace, false);
         close.setOnClickListener(view -> finishAndRemoveTask());
-        dock.addView(close);
+        status.addView(close);
+        dock.addView(status, new FrameLayout.LayoutParams(-2, -2,
+                Gravity.END | Gravity.CENTER_VERTICAL));
         return dock;
+    }
+
+    private void toggleDrawer(boolean showRecent) {
+        boolean modeChanged = recentOnly != showRecent;
+        if (drawer.getVisibility() == View.VISIBLE && !modeChanged) {
+            setDrawerVisible(false, false);
+            return;
+        }
+        recentOnly = showRecent;
+        boolean hadQuery = search.length() != 0;
+        if (hadQuery) {
+            search.setText("");
+        }
+        if (modeChanged || hadQuery || (recentOnly && recentAppsChanged)) {
+            updateFilter();
+        }
+        setDrawerVisible(true, false);
     }
 
     private Button action(int label, boolean accent) {
         Button button = new Button(this);
         button.setAllCaps(false);
         button.setText(label);
+        button.setTextSize(14 * interfaceScale);
+        button.setStateListAnimator(null);
         button.setTextColor(accent ? 0xff272217 : IVORY);
         button.setPadding(dp(12), 0, dp(12), 0);
         button.setMinHeight(dp(44));
@@ -388,19 +456,30 @@ public final class WorkspaceActivity extends Activity implements DisplayManager.
         states.addState(new int[]{android.R.attr.state_focused},
                 Screen.surface(this, accent ? 0xfff7daac : 0xff2d443f, Color.WHITE, 11));
         states.addState(new int[]{},
-                Screen.surface(this, accent ? AMBER : 0xe4213431, accent ? 0 : OUTLINE, 11));
+                Screen.surface(this, accent ? AMBER : 0xff213431, accent ? 0 : OUTLINE, 11));
         button.setBackground(states);
         return button;
     }
 
     private void setDrawerVisible(boolean show, boolean focusSearch) {
+        boolean searchHadFocus = search.hasFocus();
+        boolean drawerHadFocus = drawer.hasFocus();
         drawer.setVisibility(show ? View.VISIBLE : View.INVISIBLE);
-        homeShelf.setVisibility(show ? View.INVISIBLE : View.VISIBLE);
+        if (wideDrawerColumns == 0) {
+            homeShelf.setVisibility(show ? View.INVISIBLE : View.VISIBLE);
+        }
         if (show && focusSearch) {
             search.requestFocus();
-        } else if (!show) {
-            getSystemService(InputMethodManager.class).hideSoftInputFromWindow(search.getWindowToken(), 0);
-            appsButton.requestFocus();
+        } else if (show && !drawer.isInTouchMode()) {
+            View target = grid.getVisibility() == View.VISIBLE ? grid : search;
+            target.requestFocus();
+        } else if (!show && drawerHadFocus) {
+            if (searchHadFocus) {
+                getSystemService(InputMethodManager.class).hideSoftInputFromWindow(search.getWindowToken(), 0);
+            }
+            if (!drawer.isInTouchMode()) {
+                (recentOnly ? recentButton : appsButton).requestFocus();
+            }
         }
     }
 
@@ -408,6 +487,9 @@ public final class WorkspaceActivity extends Activity implements DisplayManager.
     public boolean dispatchKeyEvent(KeyEvent event) {
         if (event.getAction() == KeyEvent.ACTION_DOWN && drawer != null) {
             if (event.getKeyCode() == KeyEvent.KEYCODE_F && event.isCtrlPressed()) {
+                recentOnly = false;
+                pinnedOnly = false;
+                updateFilter();
                 setDrawerVisible(true, true);
                 return true;
             }
@@ -427,8 +509,6 @@ public final class WorkspaceActivity extends Activity implements DisplayManager.
     private void back() {
         if (drawer != null && drawer.getVisibility() == View.VISIBLE) {
             setDrawerVisible(false, false);
-        } else {
-            finishAndRemoveTask();
         }
     }
 
@@ -467,6 +547,7 @@ public final class WorkspaceActivity extends Activity implements DisplayManager.
             state.putString("search", search.getText().toString());
             state.putBoolean("drawer", drawer.getVisibility() == View.VISIBLE);
             state.putBoolean("pinnedOnly", pinnedOnly);
+            state.putBoolean("recentOnly", recentOnly);
         }
     }
 
@@ -581,7 +662,7 @@ public final class WorkspaceActivity extends Activity implements DisplayManager.
             }
         }
         if (homePins.getChildCount() == 0) {
-            TextView noPins = Screen.text(this, R.string.pinned_empty, 15);
+            TextView noPins = text(R.string.pinned_empty, 15);
             noPins.setTextColor(MUTED);
             homePins.addView(noPins);
         }
@@ -607,23 +688,44 @@ public final class WorkspaceActivity extends Activity implements DisplayManager.
     }
 
     private void updateFilter() {
+        drawerTitle.setText(recentOnly ? R.string.recent_apps : R.string.all_apps);
+        filterButton.setVisibility(recentOnly ? View.GONE : View.VISIBLE);
         filterButton.setText(pinnedOnly ? R.string.show_all_apps : R.string.show_pinned_only);
         filterApps();
     }
 
     private void filterApps() {
         search.removeCallbacks(pendingFilter);
+        if (recentOnly) {
+            recentAppsChanged = false;
+        }
         String query = search.getText().toString().trim().toLowerCase(Locale.ROOT);
         adapter.setNotifyOnChange(false);
         adapter.clear();
+        List<AppEntry> matches = new ArrayList<>();
         for (AppEntry app : apps) {
-            if ((!pinnedOnly || pins.contains(app.key))
-                    && app.searchLabel.contains(query)) {
-                adapter.add(app);
+            boolean included = recentOnly ? recentApps.contains(app.key)
+                    : !pinnedOnly || pins.contains(app.key);
+            if (included && app.searchLabel.contains(query)) {
+                matches.add(app);
+            }
+        }
+        if (recentOnly) {
+            matches.sort(Comparator.comparingInt(app -> recentApps.indexOf(app.key)));
+        }
+        adapter.addAll(matches);
+        if (wideDrawerColumns > 0) {
+            int rows = Math.max(2, (matches.size() + wideDrawerColumns - 1) / wideDrawerColumns);
+            int height = Math.min(wideDrawerMaxHeight, dp(126 + 92 * rows));
+            ViewGroup.LayoutParams size = drawer.getLayoutParams();
+            if (size.height != height) {
+                size.height = height;
+                drawer.setLayoutParams(size);
             }
         }
         empty.setText(!catalogReady ? R.string.loading_apps
                 : !query.isEmpty() ? R.string.no_search_results
+                : recentOnly ? R.string.recent_empty
                 : pinnedOnly ? R.string.pinned_empty : R.string.apps_empty);
         adapter.notifyDataSetChanged();
     }
@@ -635,6 +737,13 @@ public final class WorkspaceActivity extends Activity implements DisplayManager.
         ComponentName component = new ComponentName(app.resolveInfo.activityInfo.packageName,
                 app.resolveInfo.activityInfo.name);
         if (SecondaryDisplays.openApp(this, targetDisplayId(), component, lightMode)) {
+            recentApps.remove(app.key);
+            recentApps.add(0, app.key);
+            recentAppsChanged = true;
+            if (recentApps.size() > 12) {
+                recentApps.remove(recentApps.size() - 1);
+            }
+            preferences.edit().putString("recent_apps", TextUtils.join("\n", recentApps)).apply();
             setDrawerVisible(false, false);
         } else {
             Toast.makeText(this, getString(R.string.app_launch_failed, app.label), Toast.LENGTH_LONG).show();
@@ -642,11 +751,16 @@ public final class WorkspaceActivity extends Activity implements DisplayManager.
     }
 
     private int contentWidth(int maximum) {
-        return Math.min(maximum, Math.max(112, getResources().getConfiguration().screenWidthDp - 40));
+        int available = getResources().getConfiguration().screenWidthDp - 40;
+        return Math.min(maximum, Math.max(1, (int) (available / interfaceScale)));
     }
 
     private int dp(int units) {
-        return Screen.dp(this, units);
+        return Screen.dp(this, Math.round(units * interfaceScale));
+    }
+
+    private TextView text(int label, int size) {
+        return Screen.text(this, label, Math.round(size * interfaceScale));
     }
 
     private void loadIcon(AppEntry app, AppTile tile) {
@@ -730,7 +844,7 @@ public final class WorkspaceActivity extends Activity implements DisplayManager.
             label = new TextView(getContext());
             label.setGravity(Gravity.CENTER);
             label.setTextColor(IVORY);
-            label.setTextSize(13);
+            label.setTextSize(13 * interfaceScale);
             label.setMaxLines(2);
             label.setEllipsize(TextUtils.TruncateAt.END);
             label.setPadding(0, dp(4), 0, 0);
