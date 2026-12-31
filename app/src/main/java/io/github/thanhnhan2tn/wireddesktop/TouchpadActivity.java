@@ -1,7 +1,6 @@
 package io.github.thanhnhan2tn.wireddesktop;
 
 import android.app.Activity;
-import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.hardware.display.DisplayManager;
@@ -21,9 +20,7 @@ public final class TouchpadActivity extends Activity implements DisplayManager.D
     private int displayId;
     private DisplayManager displays;
     private DesktopControlService control;
-    private MouseConnection mouse;
     private TextView guide;
-    private Button mouseButton;
     private FrameLayout pad;
     private float downX;
     private float downY;
@@ -49,11 +46,6 @@ public final class TouchpadActivity extends Activity implements DisplayManager.D
         title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         title.setAccessibilityHeading(true);
         header.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
-        mouseButton = new Button(this);
-        mouseButton.setAllCaps(false);
-        mouseButton.setText(R.string.connect_mouse);
-        mouseButton.setOnClickListener(view -> connectMouse());
-        header.addView(mouseButton);
         Button done = new Button(this);
         done.setAllCaps(false);
         done.setText(R.string.done);
@@ -82,7 +74,6 @@ public final class TouchpadActivity extends Activity implements DisplayManager.D
         padSize.topMargin = Screen.dp(this, 12);
         content.addView(pad, padSize);
         setContentView(content);
-        mouse = new MouseConnection(this, this::mouseChanged);
     }
 
     @Override
@@ -94,39 +85,16 @@ public final class TouchpadActivity extends Activity implements DisplayManager.D
                 || !control.beginTouchpad(displayId)) {
             Toast.makeText(this, R.string.touchpad_unavailable, Toast.LENGTH_LONG).show();
             finish();
-            return;
         }
-        mouse.start();
     }
 
     @Override
     protected void onStop() {
         displays.unregisterDisplayListener(this);
-        mouse.stop();
         if (control != null) {
             control.endTouchpad();
         }
         super.onStop();
-    }
-
-    private void connectMouse() {
-        if (mouse.request()) {
-            return;
-        }
-        Intent shizuku = getPackageManager().getLaunchIntentForPackage("moe.shizuku.privileged.api");
-        if (shizuku != null) {
-            startActivity(shizuku);
-        } else {
-            Toast.makeText(this, R.string.mouse_requires_shizuku, Toast.LENGTH_LONG).show();
-        }
-    }
-
-    private void mouseChanged(IExternalMouse externalMouse) {
-        if (control != null) {
-            control.useMouse(externalMouse);
-        }
-        mouseButton.setVisibility(externalMouse == null ? android.view.View.VISIBLE : android.view.View.GONE);
-        guide.setText(externalMouse == null ? R.string.touchpad_gestures : R.string.mouse_gestures);
     }
 
     @Override

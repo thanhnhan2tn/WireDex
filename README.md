@@ -4,7 +4,7 @@
 
 **Turn your Android phone or Nintendo Switch into a clean desktop over USB-C.**
 
-100% Offline · No Ads · No Root · Zero Bloat
+100% Offline · No Ads · No Root · Zero Dependencies
 
 <br />
 
@@ -21,12 +21,12 @@
 
 ---
 
-Plug in an external monitor via USB-C or HDMI and **WireDex** gives you a fast, distraction-free desktop launcher on the big screen — while keeping your phone free to use.
+Plug in an external monitor via USB-C or HDMI and **WireDex** gives you a fast, distraction-free desktop workspace on the big screen — while keeping your phone free to use.
 
 - **Clean Desktop Launcher:** Pinned shortcuts, **Recent apps**, and instant search (`Ctrl+F`, `Esc`). Scales cleanly up to **4K**.
-- **Built-in Touchpad (Android 11+):** Use your phone screen as a touchpad when you do not have a mouse nearby.
+- **Built-in Touchpad (Android 11+):** Use your phone screen as a simple touchpad (1-finger move/tap, 2-finger scroll/long-press).
 - **Nintendo Switch Ready:** Automatically enables lightweight solid panels and dock display shortcuts on Switch (LineageOS 18.1).
-- **100% Private & Offline:** No `INTERNET` permission, no tracking, and closes cleanly when you unplug.
+- **100% Private & Lightweight:** Zero third-party libraries, zero permissions beyond optional Accessibility, no `INTERNET` access, and closes cleanly when you unplug.
 
 | Wallpaper Home | App Drawer |
 | :---: | :---: |
@@ -38,7 +38,7 @@ Plug in an external monitor via USB-C or HDMI and **WireDex** gives you a fast, 
 
 1. **Connect** a monitor with a video-capable USB-C cable or HDMI/DP adapter (requires Android 10+ with native wired video output).
 2. **Open WireDex** and select your connected monitor.
-3. **Use it** with any Bluetooth/USB mouse and keyboard — or enable **WireDex control** in Accessibility to use your phone as a touchpad.
+3. **Launch apps** using your Bluetooth/USB mouse and keyboard — or enable **WireDex control** in Accessibility for auto-open on reconnect and the built-in touchpad.
 
 > **Pin apps:** Press & hold (or right-click) any app icon.
 > **Auto-open:** Turn on *Open automatically on reconnect* in Accessibility settings.
@@ -55,7 +55,7 @@ Plug in an external monitor via USB-C or HDMI and **WireDex** gives you a fast, 
 <details>
 <summary><strong>Build from Source</strong></summary>
 
-Requires **JDK 17** and Android SDK (`platform 36`, `build-tools 36.0.0`). No Gradle required:
+Requires **JDK 17** and Android SDK (`platform 36`, `build-tools 36.0.0`). Pure SDK build — no Gradle or external dependencies:
 
 ```bash
 export JAVA_HOME=/path/to/jdk-17
@@ -88,7 +88,3 @@ If it turned your pocket device into a useful desktop, **buy me a coffee** to su
 <sub>Thank you for helping keep WireDex fast, private, and free for everyone!</sub>
 
 </div>
-
----
-
-<sub>Optional touchpad right-click/wheel support uses Shizuku API 13.1.5 under the MIT License (<a href="lib/SHIZUKU-LICENSE.txt">license</a>). Not required for normal use.</sub>

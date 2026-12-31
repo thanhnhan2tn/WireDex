@@ -27,9 +27,6 @@
     <string name="open_touchpad">Touchpad</string>
     <string name="done">Done</string>
     <string name="touchpad_gestures">One finger: move or tap to open\nTwo fingers: scroll, or tap to touch and hold</string>
-    <string name="connect_mouse">Optional mouse mode</string>
-    <string name="mouse_requires_shizuku">Install and start Shizuku to enable right-click and scroll wheel from the touchpad.</string>
-    <string name="mouse_gestures">One finger: move or tap to open\nTwo fingers: scroll, or tap to right-click</string>
     <string name="touchpad_unavailable">The monitor or touchpad service is unavailable.</string>
     <string name="all_apps">Apps</string>
     <string name="pinned_apps">Pinned</string>

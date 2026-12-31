@@ -13,7 +13,6 @@ import android.hardware.display.DisplayManager;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
-import android.os.RemoteException;
 import android.os.SystemClock;
 import android.view.Display;
 import android.view.ViewConfiguration;
@@ -38,10 +37,8 @@ public final class DesktopControlService extends AccessibilityService
     private DisplayManager displays;
     private MonitorSettings settings;
     private DisplayCursor cursor;
-    private IExternalMouse externalMouse;
     private int openedDisplayId = Display.INVALID_DISPLAY;
     private long previousScroll;
-    private long previousWheel;
 
     static DesktopControlService current() {
         return connected;
@@ -183,15 +180,10 @@ public final class DesktopControlService extends AccessibilityService
     }
 
     void endTouchpad() {
-        externalMouse = null;
         if (cursor != null) {
             cursor.remove();
             cursor = null;
         }
-    }
-
-    void useMouse(IExternalMouse mouse) {
-        externalMouse = mouse;
     }
 
     void movePointer(float horizontalFraction, float verticalFraction) {
@@ -208,15 +200,6 @@ public final class DesktopControlService extends AccessibilityService
 
     void contextPress() {
         if (cursor != null) {
-            if (externalMouse != null) {
-                try {
-                    if (externalMouse.rightClick(cursor.displayId(), cursor.x(), cursor.y())) {
-                        return;
-                    }
-                } catch (RemoteException error) {
-                    externalMouse = null;
-                }
-            }
             sendSwipe(cursor.x(), cursor.y(), cursor.x(), cursor.y(),
                     ViewConfiguration.getLongPressTimeout() + 120L);
         }
@@ -227,20 +210,6 @@ public final class DesktopControlService extends AccessibilityService
             return false;
         }
         long now = SystemClock.uptimeMillis();
-        if (externalMouse != null) {
-            if (now - previousWheel < 34) {
-                return false;
-            }
-            try {
-                if (externalMouse.scroll(cursor.displayId(), cursor.x(), cursor.y(),
-                        -horizontalFraction * 15, verticalFraction * 15)) {
-                    previousWheel = now;
-                    return true;
-                }
-            } catch (RemoteException error) {
-                externalMouse = null;
-            }
-        }
         if (now - previousScroll < 110) {
             return false;
         }
