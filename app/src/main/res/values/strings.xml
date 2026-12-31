@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="switch_dock_compatibility">Switch with Android 11 uses manual monitor launch and keeps the touchpad off due to a graphics driver crash.</string>
+    <string name="app_name">Wired Desktop</string>
+    <string name="setup_instructions">Connect a monitor with a video-capable USB-C cable or adapter.</string>
+    <string name="no_display">Android hasn\'t exposed a secondary display. If the monitor mirrors your phone, check for desktop mode in system settings. If there\'s no signal, check the cable and USB-C video support.</string>
+    <string name="no_secondary_activities">This Android build does not support opening apps on a secondary display. Check its external display settings for desktop mode.</string>
+    <string name="select_display">Choose the monitor you connected by cable.</string>
+    <string name="display_option">%1$s · #%2$d\n%3$d × %4$d · %5$.1f Hz</string>
+    <string name="display_missing">The selected display has disconnected or is no longer available.</string>
+    <string name="workspace_blocked">Android could not open the workspace on this display. If your phone has a desktop or extended display mode, enable it and try again.</string>
+    <string name="wrong_display">Android did not place the workspace on the selected display.</string>
+    <string name="search_apps">Search apps</string>
+    <string name="close_workspace">Close workspace</string>
+    <string name="apps_empty">No launchable apps are available.</string>
+    <string name="no_search_results">No apps match your search.</string>
+    <string name="app_launch_failed">Android could not open %1$s on this display.</string>
+    <string name="desktop_control">Wired Desktop control</string>
+    <string name="desktop_control_description">Opens the saved workspace on reconnect if enabled. Sends your touchpad gestures to the selected monitor while the touchpad is open.</string>
+    <string name="enable_desktop_control">Enable Wired Desktop control in Accessibility</string>
+    <string name="desktop_mode_settings">Open developer options for desktop mode</string>
+    <string name="auto_open">Open automatically on reconnect</string>
+    <string name="auto_pick_monitor">Choose a monitor once and enable Wired Desktop control.</string>
+    <string name="auto_remembered_monitor">Saved monitor: %1$s</string>
+    <string name="open_touchpad">Touchpad</string>
+    <string name="done">Done</string>
+    <string name="touchpad_gestures">One finger: move or tap to open\nTwo fingers: scroll, or tap to touch and hold</string>
+    <string name="connect_mouse">Mouse via Shizuku</string>
+    <string name="mouse_requires_shizuku">Install and start Shizuku to use the mouse right button and wheel.</string>
+    <string name="mouse_gestures">One finger: move or tap to open\nTwo fingers: scroll, or tap to right-click</string>
+    <string name="touchpad_unavailable">The monitor or touchpad service is unavailable.</string>
+    <string name="all_apps">Apps</string>
+    <string name="pinned_apps">Pinned</string>
+    <string name="show_pinned_only">Show pinned apps</string>
+    <string name="show_all_apps">Show all apps</string>
+    <string name="pin_app">Pin to desktop</string>
+    <string name="unpin_app">Unpin from desktop</string>
+    <string name="pinned_empty">No pinned apps</string>
+    <string name="display_status">%1$s · %2$d × %3$d · %4$.1f Hz</string>
+    <string name="light_mode">Light mode for Switch</string>
+    <string name="apps_on_monitor">Apps on the external monitor</string>
+    <string name="loading_apps">Loading apps…</string>
+    <string name="dock_settings">Switch dock display settings</string>
+</resources>
