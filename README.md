@@ -9,7 +9,7 @@
 <br />
 
 [![Android](https://img.shields.io/badge/Android-10%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/thanhnhan2tn/WireDex)
-[![Version](https://img.shields.io/badge/Version-0.4.3-0EA5E9?style=for-the-badge)](https://github.com/thanhnhan2tn/WireDex)
+[![Release](https://img.shields.io/github/v/release/thanhnhan2tn/WireDex?style=for-the-badge&color=0EA5E9)](https://github.com/thanhnhan2tn/WireDex/releases/latest)
 [![Offline](https://img.shields.io/badge/100%25-Offline-22C55E?style=for-the-badge)](https://github.com/thanhnhan2tn/WireDex)
 [![Ko-fi](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/nhanthai)
 
