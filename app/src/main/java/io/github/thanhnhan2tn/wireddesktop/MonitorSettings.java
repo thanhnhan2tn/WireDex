@@ -12,6 +12,8 @@ import java.util.Locale;
 
 final class MonitorSettings {
     static final String LIGHT_MODE = "light_mode";
+    static final String ANALOG_CLOCK = "analog_clock";
+    static final String PREFER_FREEFORM = "prefer_freeform";
     private final SharedPreferences preferences;
 
     MonitorSettings(Context context) {
@@ -30,6 +32,26 @@ final class MonitorSettings {
         return needsDockCompatibility() || preferences.getBoolean(LIGHT_MODE, isSwitch());
     }
 
+    void setLightMode(boolean enabled) {
+        preferences.edit().putBoolean(LIGHT_MODE, enabled).apply();
+    }
+
+    boolean showAnalogClock() {
+        return preferences.getBoolean(ANALOG_CLOCK, true);
+    }
+
+    void setShowAnalogClock(boolean enabled) {
+        preferences.edit().putBoolean(ANALOG_CLOCK, enabled).apply();
+    }
+
+    boolean preferFreeform() {
+        return !needsDockCompatibility() && preferences.getBoolean(PREFER_FREEFORM, false);
+    }
+
+    void setPreferFreeform(boolean enabled) {
+        preferences.edit().putBoolean(PREFER_FREEFORM, enabled).apply();
+    }
+
     static boolean needsDockCompatibility() {
         return Build.VERSION.SDK_INT <= 30 && isSwitch();
     }
@@ -38,10 +60,6 @@ final class MonitorSettings {
         String model = Build.MODEL.toLowerCase(Locale.ROOT);
         return "nintendo".equalsIgnoreCase(Build.MANUFACTURER)
                 || model.equals("switch") || model.startsWith("switch ");
-    }
-
-    void setLightMode(boolean enabled) {
-        preferences.edit().putBoolean(LIGHT_MODE, enabled).apply();
     }
 
     static Intent dockSettingsIntent(Context context) {

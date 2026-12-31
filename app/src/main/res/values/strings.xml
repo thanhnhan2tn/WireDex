@@ -41,4 +41,22 @@
     <string name="loading_apps">Loading apps…</string>
     <string name="dock_settings">Switch dock display settings</string>
     <string name="dock_settings_unavailable">Switch Configuration could not open on this monitor. Open it on the built-in screen.</string>
+    <string name="control_center">Control Center</string>
+    <string name="wifi_label">Wi-Fi</string>
+    <string name="bluetooth_label">Bluetooth</string>
+    <string name="volume_label">Media volume</string>
+    <string name="mute_label">Mute</string>
+    <string name="rotate_label">Display</string>
+    <string name="android_settings">Settings</string>
+    <string name="analog_clock">Analog clock</string>
+    <string name="freeform_mode">Freeform windows</string>
+    <string name="controls_restricted">Some controls open Android settings.</string>
+    <string name="window_back">Back</string>
+    <string name="window_minimize">Minimize to desktop</string>
+    <string name="window_recents">Multitasking</string>
+    <string name="window_close">Close</string>
+    <string name="tab_all">All</string>
+    <string name="tab_pinned">Pinned</string>
+    <string name="tab_recent">Recent</string>
+    <string name="battery_percent">%1$d%%</string>
 </resources>

@@ -37,6 +37,7 @@ public final class DesktopControlService extends AccessibilityService
     private DisplayManager displays;
     private MonitorSettings settings;
     private DisplayCursor cursor;
+    private WindowControlsOverlay windowControls;
     private int openedDisplayId = Display.INVALID_DISPLAY;
     private long previousScroll;
 
@@ -83,6 +84,7 @@ public final class DesktopControlService extends AccessibilityService
         }
         handler.removeCallbacks(autoLaunch);
         endTouchpad();
+        hideWindowControls();
         super.onDestroy();
     }
 
@@ -106,6 +108,9 @@ public final class DesktopControlService extends AccessibilityService
         }
         if (cursor != null && cursor.displayId() == displayId) {
             endTouchpad();
+        }
+        if (windowControls != null && windowControls.displayId() == displayId) {
+            hideWindowControls();
         }
         scheduleAutoLaunch();
     }
@@ -176,6 +181,45 @@ public final class DesktopControlService extends AccessibilityService
         } catch (WindowManager.BadTokenException | WindowManager.InvalidDisplayException
                 | IllegalStateException | SecurityException error) {
             return false;
+        }
+    }
+
+    void showWindowControls(int displayId) {
+        // Avoid accessibility overlays on Switch Android 10/11 due to graphics driver crashes.
+        if (MonitorSettings.needsDockCompatibility()) {
+            return;
+        }
+        if (windowControls != null && windowControls.displayId() == displayId) {
+            return;
+        }
+        hideWindowControls();
+        Display display = displays.getDisplay(displayId);
+        if (!SecondaryDisplays.isAvailable(display)) {
+            return;
+        }
+        try {
+            windowControls = new WindowControlsOverlay(this, display,
+                    () -> performGlobalAction(GLOBAL_ACTION_BACK),
+                    () -> {
+                        hideWindowControls();
+                        SecondaryDisplays.openWorkspace(this, displayId);
+                    },
+                    () -> performGlobalAction(GLOBAL_ACTION_RECENTS),
+                    () -> {
+                        performGlobalAction(GLOBAL_ACTION_BACK);
+                        hideWindowControls();
+                        SecondaryDisplays.openWorkspace(this, displayId);
+                    });
+        } catch (WindowManager.BadTokenException | WindowManager.InvalidDisplayException
+                | IllegalStateException | SecurityException ignored) {
+            windowControls = null;
+        }
+    }
+
+    void hideWindowControls() {
+        if (windowControls != null) {
+            windowControls.remove();
+            windowControls = null;
         }
     }
 
