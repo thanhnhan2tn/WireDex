@@ -84,6 +84,22 @@ public final class MainActivity extends Activity implements DisplayManager.Displ
         light.setOnCheckedChangeListener((view, enabled) -> settings.setLightMode(enabled));
         panel.addView(light);
 
+        Switch clock = new Switch(this);
+        clock.setText(R.string.analog_clock);
+        clock.setMinHeight(Screen.dp(this, 54));
+        clock.setChecked(settings.showAnalogClock());
+        clock.setOnCheckedChangeListener((view, enabled) -> settings.setShowAnalogClock(enabled));
+        panel.addView(clock);
+
+        if (!MonitorSettings.needsDockCompatibility()) {
+            Switch freeform = new Switch(this);
+            freeform.setText(R.string.freeform_mode);
+            freeform.setMinHeight(Screen.dp(this, 54));
+            freeform.setChecked(settings.preferFreeform());
+            freeform.setOnCheckedChangeListener((view, enabled) -> settings.setPreferFreeform(enabled));
+            panel.addView(freeform);
+        }
+
         Intent dockConfiguration = MonitorSettings.dockSettingsIntent(this);
         if (dockConfiguration != null) {
             Button dock = button(R.string.dock_settings);

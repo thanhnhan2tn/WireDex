@@ -13,9 +13,11 @@ import android.os.Bundle;
 import android.view.Display;
 
 final class SecondaryDisplays {
-    // AOSP ActivityOptions encodes the fullscreen windowing hint with this bundle key.
+    // AOSP ActivityOptions encodes windowing mode hints with this bundle key.
     private static final String LAUNCH_WINDOWING_MODE = "android.activity.windowingMode";
     private static final int FULLSCREEN = 1;
+    private static final int FREEFORM = 5;
+
     private SecondaryDisplays() {}
 
     static boolean isAvailable(Display display) {
@@ -36,11 +38,11 @@ final class SecondaryDisplays {
         Intent intent = new Intent(caller, WorkspaceActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 .putExtra(WorkspaceActivity.EXTRA_DISPLAY_ID, displayId);
-        return startFullscreen(caller, displayId, intent);
+        return startWithMode(caller, displayId, intent, FULLSCREEN);
     }
 
     static boolean openApp(Activity workspace, int displayId, ComponentName component,
-            boolean reduceMotion) {
+            boolean reduceMotion, boolean preferFreeform) {
         if (activityDisplayId(workspace) != displayId || displayId == Display.DEFAULT_DISPLAY) {
             return false;
         }
@@ -55,10 +57,17 @@ final class SecondaryDisplays {
         if (reduceMotion) {
             intent.addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
         }
-        return startFullscreen(workspace, displayId, intent);
+        int mode = preferFreeform && !MonitorSettings.needsDockCompatibility()
+                ? FREEFORM : FULLSCREEN;
+        return startWithMode(workspace, displayId, intent, mode);
     }
 
     static boolean startFullscreen(Context caller, int displayId, Intent intent) {
+        return startWithMode(caller, displayId, intent, FULLSCREEN);
+    }
+
+    private static boolean startWithMode(Context caller, int displayId, Intent intent,
+            int windowingMode) {
         DisplayManager displays = caller.getSystemService(DisplayManager.class);
         if (!isAvailable(displays.getDisplay(displayId))) {
             return false;
@@ -70,7 +79,7 @@ final class SecondaryDisplays {
                 return false;
             }
             Bundle options = ActivityOptions.makeBasic().setLaunchDisplayId(displayId).toBundle();
-            options.putInt(LAUNCH_WINDOWING_MODE, FULLSCREEN);
+            options.putInt(LAUNCH_WINDOWING_MODE, windowingMode);
             caller.startActivity(intent, options);
             return true;
         } catch (ActivityNotFoundException | IllegalArgumentException | SecurityException error) {
