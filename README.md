@@ -2,132 +2,77 @@
 
 # WireDex
 
-**Lightweight, 100% Offline Wired Desktop Workspace for Android External Monitors**
+**Turn any Android phone or Nintendo Switch into a clean desktop over USB-C.**
 
-[![Platform](https://img.shields.io/badge/Platform-Android%2010%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/thanhnhan2tn/WireDex)
-[![Version](https://img.shields.io/badge/Version-0.4.3-0EA5E9?style=for-the-badge)](https://github.com/thanhnhan2tn/WireDex)
-[![Privacy](https://img.shields.io/badge/Privacy-100%25%20Offline-22C55E?style=for-the-badge)](https://github.com/thanhnhan2tn/WireDex)
-[![Shizuku](https://img.shields.io/badge/Mouse-Optional%20Shizuku-7C3AED?style=for-the-badge)](https://shizuku.rikka.app/)
+100% Offline · No Ads · No Root · Zero Bloat
 
 <br />
 
-<img src="assets/wiredex-4k.png" alt="WireDex 4K Light Mode Desktop" width="100%" />
+[![Android](https://img.shields.io/badge/Android-10%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/thanhnhan2tn/WireDex)
+[![Version](https://img.shields.io/badge/Version-0.4.3-0EA5E9?style=for-the-badge)](https://github.com/thanhnhan2tn/WireDex)
+[![Offline](https://img.shields.io/badge/100%25-Offline-22C55E?style=for-the-badge)](https://github.com/thanhnhan2tn/WireDex)
+[![Ko-fi](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/nhanthai)
+
+<br />
+
+<img src="assets/wiredex-4k.png" alt="WireDex 4K Desktop" width="100%" />
 
 </div>
 
 ---
 
-**WireDex** opens a clean desktop launcher with pinned shortcuts, recent apps, and searchable app drawer on an external monitor connected via USB-C video output (DisplayPort Alt Mode / HDMI adapter / dock).
+Plug in an external monitor via USB-C / HDMI and **WireDex** gives you a fast, distraction-free desktop launcher on the big screen — while keeping your phone free to use.
 
-It uses Android's native multi-display APIs, requires **no cloud**, **no internet permission**, and **no root**.
+- **Instant Desktop:** Pinned shortcuts, **Recent apps**, and a searchable app drawer (`Ctrl+F`, `Esc`). Scales cleanly up to **4K**.
+- **Built-in Touchpad (Android 11+):** Use your phone screen as a touchpad. Add [Shizuku](https://shizuku.rikka.app/guide/setup/) for native **right-click & wheel scrolling**.
+- **Nintendo Switch Friendly:** Auto-enables lightweight solid panels and dock display shortcuts on Switch (LineageOS 18.1).
+- **100% Private:** No `INTERNET` permission. No tracking. Auto-closes cleanly when you unplug.
+- **Bilingual:** English & Vietnamese built in.
 
-## Features
-
-- **Native Wired Multi-Display Workspace:** Opens in its own Android task on the selected external monitor and closes automatically if the monitor disconnects.
-- **Pinned Shortcuts & Recent Apps:** Press and hold (or right-click) any app to pin or unpin it from the desktop. **Recent apps** lists up to 12 most-recent launches from WireDex.
-- **Fast Search & Keyboard Shortcuts:** Press `Ctrl+F` to focus the app search box and `Esc` or `Back` to close the drawer.
-- **Responsive Scaling & 4K Layout:** Scales cleanly on large monitors (including 3840 × 2160) with a bottom taskbar and centered/adaptive app drawer.
-- **Light Mode for Nintendo Switch:** Automatically enabled on Switch devices—uses a solid background and opaque panels, loads apps and icons in the background, and caps pointer updates to once per display frame.
-- **Built-in Touchpad (Android 11+):** Use the phone's screen as a touchpad for the external monitor (1-finger move/tap, 2-finger scroll/long-press).
-- **Optional Shizuku Mouse Support:** Connect [Shizuku](https://shizuku.rikka.app/guide/setup/) to enable native right-click and mouse-wheel scrolling on the external monitor.
-- **Bilingual UI:** English and Vietnamese (`values/` and `values-vi/`).
-- **Privacy First:** Zero `INTERNET` permission. The optional Accessibility service never retrieves window contents.
-
-## Screenshots
-
-| Wallpaper Mode (Home) | Wallpaper Mode (App Drawer) |
+| Wallpaper Home | App Drawer |
 | :---: | :---: |
-| <img src="assets/wiredex-home.png" alt="WireDex Wallpaper Home" width="100%" /> | <img src="assets/wiredex-apps.png" alt="WireDex Wallpaper App Drawer" width="100%" /> |
-
-> **4K Light Mode (Switch-friendly)** is shown at the top of this page.
+| <img src="assets/wiredex-home.png" alt="WireDex Wallpaper Home" width="100%" /> | <img src="assets/wiredex-apps.png" alt="WireDex App Drawer" width="100%" /> |
 
 ---
 
-## Try It
+## Quick Start
 
-1. Connect a monitor with a video-capable USB-C cable or a USB-C video adapter (HDMI / DisplayPort). Your device needs **Android 10+** and native wired video output (typically DisplayPort Alt Mode).
-2. If your device offers a desktop or extended-display mode, enable it.
-3. Open **WireDex** on the device and select your connected monitor by name. Use a Bluetooth or USB-C dock mouse and keyboard, or the built-in touchpad.
+1. **Connect** a monitor with a video-capable USB-C cable or HDMI/DP adapter (requires Android 10+ with native video output).
+2. **Open WireDex** and pick your connected monitor by name.
+3. **Launch apps** with a Bluetooth/USB mouse & keyboard, or enable **Wired Desktop control** in Accessibility to use your phone as a touchpad.
 
-### Nintendo Switch (Android 11 / LineageOS 18.1) Notes
+> **Pin apps:** Press & hold (or right-click) any app icon.
+> **Auto-open:** Turn on *Open automatically on reconnect* in Accessibility settings.
 
-- Use the stock HDMI path and open **WireDex** manually. Avoid forced desktop and freeform developer overrides on this device because of prior display-service failures.
-- **Light mode for Switch** is enabled by default for stability and performance.
-- **Touchpad** and **auto-open on reconnect** are automatically disabled on Switch with Android 10/11 due to a known NVIDIA graphics driver crash.
-- **Switch dock display settings** is available from both the main screen and the desktop header when Switch Configuration (`org.lineageos.settings.device`) is installed. Start with **1280 × 720 at 60 Hz** if reducing dock load is the priority.
-- The Switch system settings own the option to turn off the built-in console panel while docked.
+<details>
+<summary><strong>Nintendo Switch (Android 11) Notes</strong></summary>
 
-### Compatibility
+- Use the stock HDMI output and open **WireDex** manually (avoid forced desktop/freeform developer overrides on Switch).
+- **Light mode** stays on automatically for stability; touchpad & auto-open are disabled on Switch Android 10/11 due to a known NVIDIA graphics driver crash.
+- Use **Switch dock display settings** inside the app to switch output modes (start with **1280 × 720 @ 60 Hz** for lower load).
 
-Android and device firmware control window management, pointer routing, and whether a specific app can open on the external monitor.
+</details>
 
-- **Public presentation displays:** The display picker may include wireless or system-created displays—select your cabled monitor by name.
-- **Fullscreen hints:** WireDex requests immersive fullscreen on the monitor and launches apps with a fullscreen windowing hint. On Android 10/11 it requests a separate task (`FLAG_ACTIVITY_MULTIPLE_TASK`) to avoid pulling forward a copy already running on the built-in screen.
+<details>
+<summary><strong>Build from Source</strong></summary>
 
----
-
-## Automatic Opening & Touchpad
-
-1. Enable **Wired Desktop control** in Android Accessibility settings.
-2. Turn on **Open automatically on reconnect** and choose your wired monitor once. When reconnected (and the device is unlocked), WireDex opens the workspace if it finds a unique match for the saved monitor.
-3. On **Android 11+**, open **Touchpad** on the built-in screen:
-   - **One finger:** move pointer or tap to open.
-   - **Two fingers:** swipe to scroll, or tap to touch and hold (or right-click with Shizuku).
-4. For native **right-click** and **mouse-wheel scrolling**, install and start [Shizuku](https://shizuku.rikka.app/guide/setup/), open the touchpad, tap **Mouse via Shizuku**, and grant permission.
-
----
-
-## Project Structure
-
-```text
-WireDex/
-├── app/src/main/
-│   ├── AndroidManifest.xml
-│   ├── aidl/                      # IExternalMouse AIDL for optional Shizuku user service
-│   ├── java/io/github/thanhnhan2tn/wireddesktop/
-│   │   ├── MainActivity.java      # Display picker & settings
-│   │   ├── WorkspaceActivity.java # External monitor desktop, pins, recents & app drawer
-│   │   ├── TouchpadActivity.java  # Built-in screen touchpad
-│   │   ├── DesktopControlService.java # Accessibility service for auto-open & gestures
-│   │   ├── DisplayCursor.java     # Frame-paced pointer overlay
-│   │   ├── ExternalMouseService.java  # Optional Shizuku mouse injection
-│   │   ├── MouseConnection.java   # Shizuku binder lifecycle
-│   │   ├── MonitorSettings.java   # Saved monitor, light mode & Switch detection
-│   │   ├── SecondaryDisplays.java # Multi-display launch helpers
-│   │   └── Screen.java            # Shared UI helpers & insets
-│   └── res/                       # Drawables, wallpaper, EN & VI strings, XML config
-├── assets/                        # README screenshots
-├── lib/                           # Shizuku API 13.1.5 JARs (MIT License)
-└── build.sh                       # Pure Android SDK build script (no Gradle required)
-```
-
-## Build
-
-Requires **JDK 17** and an Android SDK with **platform 36** and **build-tools 36.0.0**.
+Requires **JDK 17** and Android SDK (`platform 36`, `build-tools 36.0.0`). Zero Gradle needed:
 
 ```bash
 export JAVA_HOME=/path/to/jdk-17
 export ANDROID_HOME=/path/to/android-sdk
-./build.sh
+./build.sh              # builds build/Wired-Desktop.apk
+./build.sh --dock-test  # side-by-side test package
 ```
 
-The script writes a development-signed APK to `build/Wired-Desktop.apk` (package: `io.github.thanhnhan2tn.wireddesktop`).
-
-### Side-by-Side Test Build
-
-When testing on a device that already has WireDex signed with a different key:
-
-```bash
-./build.sh --dock-test
-```
-
-This outputs `build/WireDex-Dock-Test.apk` with package `io.github.thanhnhan2tn.wireddesktop.docktest`, keeping separate settings and pinned apps.
+</details>
 
 ---
 
 ## Support WireDex
 
-WireDex is an independent, 100% offline, ad-free project built for the community. If WireDex helped you get more out of your Android device or Nintendo Switch on an external monitor, consider buying me a coffee to support ongoing development and hardware testing!
+WireDex is free, open, offline, and ad-free — built in my spare time for the Android & Switch community.
+If it turned your pocket device into a useful desktop, **buy me a coffee** to help fund real-hardware testing and new features!
 
 <div align="center">
 
@@ -139,10 +84,12 @@ WireDex is an independent, 100% offline, ad-free project built for the community
   <img src="https://img.shields.io/badge/PayPal-Donate%20via%20PayPal.me-00457C?style=for-the-badge&logo=paypal&logoColor=FFFFFF" alt="Donate via PayPal" />
 </a>
 
+<br />
+
+<sub>Thank you for helping keep WireDex fast, private, and free for everyone!</sub>
+
 </div>
 
 ---
 
-## Third-Party Credits
-
-- **Shizuku API 13.1.5** (`lib/`) — distributed under the included MIT License ([`lib/SHIZUKU-LICENSE.txt`](lib/SHIZUKU-LICENSE.txt)).
+<sub>Includes Shizuku API 13.1.5 under the MIT License (<a href="lib/SHIZUKU-LICENSE.txt">license</a>).</sub>
