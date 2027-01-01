@@ -2,4 +2,7 @@
 *.apk
 *.keystore
 .DS_Store
-
+ios/.build/
+ios/build/
+ios/*.xcodeproj/
+dist/

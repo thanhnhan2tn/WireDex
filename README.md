@@ -9,6 +9,7 @@
 <br />
 
 [![Android](https://img.shields.io/badge/Android-10%2B-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/thanhnhan2tn/WireDex)
+[![iOS](https://img.shields.io/badge/iOS-17%2B%20%7C%20iPhone%2015%2B-000000?style=for-the-badge&logo=apple&logoColor=white)](https://github.com/thanhnhan2tn/WireDex)
 [![Release](https://img.shields.io/github/v/release/thanhnhan2tn/WireDex?style=for-the-badge&color=0EA5E9)](https://github.com/thanhnhan2tn/WireDex/releases/latest)
 [![Offline](https://img.shields.io/badge/100%25-Offline-22C55E?style=for-the-badge)](https://github.com/thanhnhan2tn/WireDex)
 [![Ko-fi](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/nhanthai)
@@ -53,7 +54,36 @@ Plug in an external monitor via USB-C or HDMI and **WireDex** gives you a fast, 
 </details>
 
 <details>
-<summary><strong>Build from Source</strong></summary>
+<summary><strong>WireDex for iOS (iPhone 15+ / iOS 17+)</strong></summary>
+
+Because iOS sandboxing blocks third-party apps from launching other apps onto an external screen, **WireDex for iOS** provides a complete built-in desktop workspace over USB-C (`UIWindowScene` external display):
+
+- **OLED Trackpad on iPhone** (`#000000` background, keeps display awake while docked)
+- **Hardware Mouse & Keyboard** (`GameController` `GCMouse` + `GCKeyboard`, shortcuts: `Cmd+Space`, `Cmd+W`, `Cmd+N`, `Cmd+Tab`, `Esc`)
+- **Multi-Window Manager & Virtual Desktops** (drag, resize, snap left/right, minimize/maximize, Mission Control)
+- **Built-in Applets:** Desktop Browser (`WKWebView` with Desktop UA & web apps like Notion, Docs, VS Code Web, GitHub, ChatGPT), Files (local / iCloud / USB-C), Notes, PDF & Image Viewer, Calculator.
+
+| Feature | Android | iOS |
+| :--- | :---: | :---: |
+| External USB-C / HDMI desktop | Yes | Yes (iPhone 15+ / iPad) |
+| Launch third-party installed apps | Yes | Blocked by iOS sandbox |
+| Floating multi-window & snapping | ROM-dependent | Built-in workspace |
+| Phone screen trackpad | Accessibility | Pure-black OLED trackpad |
+
+**Install unsigned `.ipa`:** Download `WireDex-iOS-*-unsigned.ipa` from [Releases](https://github.com/thanhnhan2tn/WireDex/releases) and sideload using **AltStore**, **SideStore**, **Sideloadly**, or **TrollStore**.
+
+**Build iOS locally (macOS + Xcode + XcodeGen):**
+```bash
+cd ios
+swift test
+xcodegen generate
+open WireDex.xcodeproj
+```
+
+</details>
+
+<details>
+<summary><strong>Build Android from Source</strong></summary>
 
 Requires **JDK 17** and Android SDK (`platform 36`, `build-tools 36.0.0`). Pure SDK build — no Gradle or external dependencies:
 

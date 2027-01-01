@@ -1,0 +1,55 @@
+name: iOS CI
+
+on:
+  push:
+    branches: ["main", "ios-mvp"]
+    paths:
+      - "ios/**"
+      - ".github/workflows/ci-ios.yml"
+  pull_request:
+    paths:
+      - "ios/**"
+      - ".github/workflows/ci-ios.yml"
+  workflow_dispatch:
+
+jobs:
+  build-ios:
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run WireDexCore unit tests
+        run: cd ios && swift test
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: cd ios && xcodegen generate
+
+      - name: Build unsigned iOS app
+        run: |
+          xcodebuild \
+            -project ios/WireDex.xcodeproj \
+            -scheme WireDex \
+            -sdk iphoneos \
+            -configuration Release \
+            -derivedDataPath ios/build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p dist/Payload
+          cp -R ios/build/Build/Products/Release-iphoneos/WireDex.app dist/Payload/
+          cd dist && zip -qr WireDex-iOS-unsigned.ipa Payload && rm -rf Payload
+
+      - name: Upload iOS IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: WireDex-iOS-IPA
+          path: dist/WireDex-iOS-unsigned.ipa
